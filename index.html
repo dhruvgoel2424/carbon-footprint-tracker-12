@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="CarbonTrace — AI-powered carbon footprint tracker. Calculate, reduce, and offset your personal CO₂ emissions."/>
+  <title>CarbonTrace 🌿 — AI Carbon Footprint Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" role="status" aria-label="Loading CarbonTrace">
+  <div class="ld-box">
+    <div class="ld-leaf" aria-hidden="true">🌿</div>
+    <div class="ld-title">CarbonTrace</div>
+    <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
+    <div class="ld-msg" id="ldMsg" aria-live="polite">Initialising…</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" role="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sb-brand" aria-hidden="true">
+      <span>🌿</span><span class="sb-name">Carbon<em>Trace</em></span>
+    </div>
+    <nav class="sb-nav" aria-label="Primary">
+      <button class="sn active" data-tab="dashboard" aria-current="page" aria-label="Dashboard">
+        <span class="sn-ic" aria-hidden="true">◈</span><span class="sn-txt">Dashboard</span>
+      </button>
+      <button class="sn" data-tab="calculator" aria-label="Calculator">
+        <span class="sn-ic" aria-hidden="true">◉</span><span class="sn-txt">Calculator</span>
+      </button>
+      <button class="sn" data-tab="commitments" aria-label="Commitments">
+        <span class="sn-ic" aria-hidden="true">⬡</span><span class="sn-txt">Commitments</span>
+      </button>
+      <button class="sn" data-tab="ai" aria-label="AI Advisor">
+        <span class="sn-ic" aria-hidden="true">✦</span><span class="sn-txt">AI Advisor</span>
+      </button>
+      <button class="sn" data-tab="offsets" aria-label="Offsets">
+        <span class="sn-ic" aria-hidden="true">🌳</span><span class="sn-txt">Offsets</span>
+      </button>
+      <button class="sn" data-tab="compare" aria-label="Compare">
+        <span class="sn-ic" aria-hidden="true">⬡</span><span class="sn-txt">Compare</span>
+      </button>
+      <button class="sn" data-tab="certificate" aria-label="Certificate">
+        <span class="sn-ic" aria-hidden="true">🏆</span><span class="sn-txt">Certificate</span>
+      </button>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-sel-wrap">
+        <span aria-hidden="true">🌐</span>
+        <select id="langSel" aria-label="Select language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+      <div class="sb-sel-wrap">
+        <span aria-hidden="true">🗺️</span>
+        <select id="countrySel" aria-label="Select country for grid intensity">
+          <option value="world">🌍 World avg</option>
+          <option value="in" selected>🇮🇳 India</option>
+          <option value="us">🇺🇸 USA</option>
+          <option value="uk">🇬🇧 UK</option>
+          <option value="de">🇩🇪 Germany</option>
+          <option value="fr">🇫🇷 France</option>
+          <option value="cn">🇨🇳 China</option>
+          <option value="au">🇦🇺 Australia</option>
+          <option value="no">🇳🇴 Norway</option>
+        </select>
+      </div>
+      <div class="sb-streak" aria-label="Current streak">🔥 <span id="streakNum">7</span>-day streak</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="mainContent">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <div class="tb-title" id="tbTitle" aria-live="polite">Dashboard</div>
+      <div class="eco-pill" aria-label="Eco score">
+        <span aria-hidden="true">🌱</span>
+        <span id="ecoScore" aria-label="Score">72</span>
+        <span class="eco-lbl">Eco Score</span>
+      </div>
+    </header>
+
+    <!-- ════ DASHBOARD ════ -->
+    <section class="page active" id="page-dashboard" aria-label="Dashboard" tabindex="-1">
+      <div class="hero" role="region" aria-label="Your footprint summary">
+        <div class="hero-l">
+          <p class="hero-eye">Your Monthly Footprint</p>
+          <div class="hero-num" aria-label="Monthly footprint in kg CO2 equivalent">
+            <span id="heroTotal">312</span><span class="hero-unit">kg CO₂e</span>
+          </div>
+          <div class="hero-chips">
+            <span class="chip green" role="status">↓ 18% vs last month</span>
+            <span class="chip amber" id="heroVsGlobal" role="status">↓ 34% vs global avg</span>
+          </div>
+        </div>
+        <div class="hero-r">
+          <div class="grade-circle" id="gradeCircle" aria-label="Climate grade">
+            <span class="grade-letter" id="gradeLetter">B+</span>
+            <span class="grade-sub">Climate Grade</span>
+          </div>
+          <div class="score-bar-wrap" aria-label="Eco score progress">
+            <div class="score-bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">
+              <div class="score-fill" id="scoreFill" style="width:72%"></div>
+            </div>
+            <span class="score-lbl">Eco Score: <b id="scoreNum">72</b>/100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="kpi-strip" role="list" aria-label="Emissions by category">
+        <div class="kpi" role="listitem"><div class="kpi-ic" style="background:#5B9CF622;color:#5B9CF6" aria-hidden="true">🚗</div><div><div class="kpi-num" id="kTrans" aria-label="Transport emissions">118</div><div class="kpi-lb">Transport kg</div></div></div>
+        <div class="kpi" role="listitem"><div class="kpi-ic" style="background:#00E87A22;color:#00E87A" aria-hidden="true">🥦</div><div><div class="kpi-num" id="kFood">76</div><div class="kpi-lb">Food kg</div></div></div>
+        <div class="kpi" role="listitem"><div class="kpi-ic" style="background:#FFB54722;color:#FFB547" aria-hidden="true">🏠</div><div><div class="kpi-num" id="kHome">64</div><div class="kpi-lb">Home kg</div></div></div>
+        <div class="kpi" role="listitem"><div class="kpi-ic" style="background:#E4619D22;color:#E4619D" aria-hidden="true">🛍️</div><div><div class="kpi-num" id="kShop">34</div><div class="kpi-lb">Shopping kg</div></div></div>
+        <div class="kpi" role="listitem"><div class="kpi-ic" style="background:#A78BFA22;color:#A78BFA" aria-hidden="true">✈️</div><div><div class="kpi-num" id="kFlight">20</div><div class="kpi-lb">Flights kg</div></div></div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stat-row" role="list" aria-label="Summary statistics">
+        <div class="stat-card" role="listitem"><div class="stat-v" id="sPace">3.7t</div><div class="stat-l">Annual Pace</div><div class="stat-s">CO₂e / year</div></div>
+        <div class="stat-card" role="listitem"><div class="stat-v green" id="sSaved">64 kg</div><div class="stat-l">CO₂e Saved</div><div class="stat-s">vs. baseline</div></div>
+        <div class="stat-card" role="listitem"><div class="stat-v" id="sActions">3/10</div><div class="stat-l">Commitments</div><div class="stat-s">done this week</div></div>
+        <div class="stat-card" role="listitem"><div class="stat-v green" id="sTrees">3.2</div><div class="stat-l">Tree Equiv.</div><div class="stat-s">tree-years saved</div></div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-hd"><h2>Emissions Breakdown</h2><span class="badge">Monthly</span></div>
+          <div class="chart-panel">
+            <canvas id="breakChart" role="img" aria-label="Bar chart showing emissions by category"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h2>30-Day Trend</h2><span class="badge green-badge">↓ Improving</span></div>
+          <div class="chart-panel">
+            <canvas id="trendChart" role="img" aria-label="Line chart showing 30-day emissions trend"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARIS TARGET PROGRESS -->
+      <div class="card paris-card" role="region" aria-label="Paris Agreement progress">
+        <div class="card-hd"><h2>🌡️ Paris Agreement Progress</h2><span class="badge">1.5°C Target</span></div>
+        <div class="paris-grid">
+          <div class="paris-item">
+            <div class="pi-label">Your Pace</div>
+            <div class="pi-val" id="parisPace">3.7 t/yr</div>
+            <div class="pi-bar-w" role="progressbar" aria-label="Your pace vs target" aria-valuenow="148" aria-valuemin="0" aria-valuemax="100">
+              <div class="pi-bar amber-bar" id="parisMyBar" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="paris-item">
+            <div class="pi-label">1.5°C Target</div>
+            <div class="pi-val green">2.5 t/yr</div>
+            <div class="pi-bar-w" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+              <div class="pi-bar" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="paris-item">
+            <div class="pi-label">India Average</div>
+            <div class="pi-val">1.9 t/yr</div>
+            <div class="pi-bar-w"><div class="pi-bar blue-bar" style="width:76%"></div></div>
+          </div>
+          <div class="paris-item">
+            <div class="pi-label">World Average</div>
+            <div class="pi-val">4.7 t/yr</div>
+            <div class="pi-bar-w"><div class="pi-bar red-bar" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ CALCULATOR ════ -->
+    <section class="page" id="page-calculator" aria-label="Carbon footprint calculator" tabindex="-1">
+      <div class="page-hd">
+        <div><h1 class="pg-title">Footprint Calculator</h1><p class="pg-sub">Adjust each category — your total updates live</p></div>
+        <div class="live-badge" aria-live="polite" aria-atomic="true">
+          <div class="lb-lbl">Live Total</div>
+          <div class="lb-num"><span id="liveTotal">312</span> <span class="lb-unit">kg/mo</span></div>
+          <div class="lb-bar" role="progressbar" aria-label="Footprint level"><div class="lb-fill" id="lbFill" style="width:31%"></div></div>
+        </div>
+      </div>
+
+      <div class="log-grid">
+        <!-- Transport -->
+        <div class="card">
+          <div class="log-cat-hd" style="color:#5B9CF6" role="heading" aria-level="2">🚗 Transport <span class="cat-kg" id="cTrans" aria-label="Transport kg CO2">118 kg</span></div>
+          <div class="sl-list">
+            <div class="sl-g">
+              <div class="sl-top"><label for="sCar" class="sl-label">Car (petrol) km/day</label><span class="sl-v" id="vCar" aria-live="polite">12 km</span></div>
+              <input type="range" class="sl" id="sCar" min="0" max="120" value="12" aria-label="Car km per day" aria-valuemin="0" aria-valuemax="120" aria-valuenow="12"/>
+              <div class="sl-imp" id="iCar" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sPt" class="sl-label">Public transit trips/week</label><span class="sl-v" id="vPt" aria-live="polite">4 trips</span></div>
+              <input type="range" class="sl" id="sPt" min="0" max="30" value="4" aria-label="Public transit trips per week"/>
+              <div class="sl-imp" id="iPt" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sBike" class="sl-label">Cycling/walking days/week</label><span class="sl-v" id="vBike" aria-live="polite">2 days</span></div>
+              <input type="range" class="sl" id="sBike" min="0" max="7" value="2" aria-label="Cycling or walking days per week"/>
+              <div class="sl-imp" id="iBike" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Energy -->
+        <div class="card">
+          <div class="log-cat-hd" style="color:#FFB547" role="heading" aria-level="2">🏠 Home Energy <span class="cat-kg" id="cHome">64 kg</span></div>
+          <div class="sl-list">
+            <div class="sl-g">
+              <div class="sl-top"><label for="sElec" class="sl-label">Electricity kWh/month</label><span class="sl-v" id="vElec" aria-live="polite">220 kWh</span></div>
+              <input type="range" class="sl" id="sElec" min="0" max="1000" step="10" value="220" aria-label="Electricity consumption in kWh per month"/>
+              <div class="sl-imp" id="iElec" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sGas" class="sl-label">Gas/heating units/month</label><span class="sl-v" id="vGas" aria-live="polite">40 units</span></div>
+              <input type="range" class="sl" id="sGas" min="0" max="300" step="5" value="40" aria-label="Gas or heating units per month"/>
+              <div class="sl-imp" id="iGas" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sRenew" class="sl-label">Renewable energy share</label><span class="sl-v" id="vRenew" aria-live="polite">20%</span></div>
+              <input type="range" class="sl" id="sRenew" min="0" max="100" step="5" value="20" aria-label="Renewable energy percentage"/>
+              <div class="sl-imp" id="iRenew" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diet -->
+        <div class="card">
+          <div class="log-cat-hd" style="color:#00E87A" role="heading" aria-level="2">🥦 Food & Diet <span class="cat-kg" id="cFood">76 kg</span></div>
+          <div class="sl-list">
+            <div class="sl-g">
+              <div class="sl-top"><label for="sBeef" class="sl-label">Beef/lamb meals/week</label><span class="sl-v" id="vBeef" aria-live="polite">3 meals</span></div>
+              <input type="range" class="sl" id="sBeef" min="0" max="21" value="3" aria-label="Beef or lamb meals per week"/>
+              <div class="sl-imp" id="iBeef" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sMeat" class="sl-label">Other meat meals/week</label><span class="sl-v" id="vMeat" aria-live="polite">4 meals</span></div>
+              <input type="range" class="sl" id="sMeat" min="0" max="21" value="4" aria-label="Other meat meals per week"/>
+              <div class="sl-imp" id="iMeat" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sPlant" class="sl-label">Plant-based meals/week</label><span class="sl-v" id="vPlant" aria-live="polite">9 meals</span></div>
+              <input type="range" class="sl" id="sPlant" min="0" max="21" value="9" aria-label="Plant-based meals per week"/>
+              <div class="sl-imp" id="iPlant" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Travel & Shopping -->
+        <div class="card">
+          <div class="log-cat-hd" style="color:#A78BFA" role="heading" aria-level="2">✈️ Travel & Shopping <span class="cat-kg" id="cOther">54 kg</span></div>
+          <div class="sl-list">
+            <div class="sl-g">
+              <div class="sl-top"><label for="sFly" class="sl-label">Short-haul flights/year</label><span class="sl-v" id="vFly" aria-live="polite">2 flights</span></div>
+              <input type="range" class="sl" id="sFly" min="0" max="20" value="2" aria-label="Short-haul flights per year"/>
+              <div class="sl-imp" id="iFly" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sLong" class="sl-label">Long-haul flights/year</label><span class="sl-v" id="vLong" aria-live="polite">0 flights</span></div>
+              <input type="range" class="sl" id="sLong" min="0" max="10" value="0" aria-label="Long-haul flights per year"/>
+              <div class="sl-imp" id="iLong" aria-live="polite"></div>
+            </div>
+            <div class="sl-g">
+              <div class="sl-top"><label for="sShop" class="sl-label">New items purchased/month</label><span class="sl-v" id="vShop" aria-live="polite">3 items</span></div>
+              <input type="range" class="sl" id="sShop" min="0" max="30" value="3" aria-label="New items purchased per month"/>
+              <div class="sl-imp" id="iShop" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ COMMITMENTS ════ -->
+    <section class="page" id="page-commitments" aria-label="Green commitments" tabindex="-1">
+      <div class="page-hd">
+        <div><h1 class="pg-title">Green Commitments</h1><p class="pg-sub">Commit to actions — see your footprint drop in real time</p></div>
+        <div class="prog-wrap" aria-label="Commitment progress">
+          <svg class="prog-ring" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="Progress ring">
+            <circle class="pr-track" cx="40" cy="40" r="32" fill="none" stroke-width="6"/>
+            <circle class="pr-fill" id="prFill" cx="40" cy="40" r="32" fill="none" stroke-width="6"
+              stroke-dasharray="201" stroke-dashoffset="201"
+              stroke-linecap="round" transform="rotate(-90 40 40)"/>
+            <text x="40" y="45" text-anchor="middle" class="pr-text" id="prText">0%</text>
+          </svg>
+          <div><div class="prog-num" id="progNum">0/10</div><div class="prog-lbl">committed</div></div>
+        </div>
+      </div>
+
+      <!-- Reduction Tracker -->
+      <div class="card reduction-tracker" role="region" aria-label="Reduction tracker" aria-live="polite">
+        <div class="rt-row">
+          <div class="rt-item"><div class="rt-lbl">Starting Footprint</div><div class="rt-val" id="rtStart">312 kg/mo</div></div>
+          <div class="rt-arrow" aria-hidden="true">→</div>
+          <div class="rt-item"><div class="rt-lbl">Annual Savings</div><div class="rt-val green" id="rtSavings">0 kg/yr</div></div>
+          <div class="rt-arrow" aria-hidden="true">→</div>
+          <div class="rt-item"><div class="rt-lbl">Projected Footprint</div><div class="rt-val" id="rtProjected">312 kg/mo</div></div>
+        </div>
+        <div class="rt-progress" role="progressbar" aria-label="Reduction progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="rtProgressBar">
+          <div class="rtp-fill" id="rtpFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter commitments">
+        <button class="fb active" data-f="all">All</button>
+        <button class="fb" data-f="transport">🚗 Transport</button>
+        <button class="fb" data-f="food">🥦 Food</button>
+        <button class="fb" data-f="home">🏠 Home</button>
+        <button class="fb" data-f="big">🔥 High Impact</button>
+      </div>
+
+      <div class="action-grid" id="actionGrid" role="list" aria-label="Available commitments"></div>
+    </section>
+
+    <!-- ════ AI ADVISOR ════ -->
+    <section class="page" id="page-ai" aria-label="AI Climate Advisor" tabindex="-1">
+      <div class="ai-hd">
+        <div class="ai-avatar" aria-hidden="true">✦</div>
+        <div>
+          <h1 class="pg-title">AI Climate Advisor</h1>
+          <p class="pg-sub">Powered by Claude · Personalised to your exact footprint</p>
+        </div>
+      </div>
+
+      <div class="chips-row" id="promptChips" role="list" aria-label="Quick prompt suggestions"></div>
+
+      <div class="chat-win" id="chatWin" role="log" aria-label="Conversation" aria-live="polite">
+        <div class="chat-welcome">
+          <div class="cw-ic" aria-hidden="true">✦</div>
+          <div class="cw-txt">Hi! I'm your AI Climate Advisor, powered by Claude. I know your exact emissions breakdown. Ask me anything — personalised plans, science deep-dives, or quick wins.</div>
+        </div>
+      </div>
+
+      <div class="chat-box" role="form" aria-label="Send a message">
+        <label for="chatIn" class="sr-only">Type your message</label>
+        <textarea class="chat-in" id="chatIn" rows="1" placeholder="Ask about your carbon footprint…" aria-label="Message input" aria-multiline="true"></textarea>
+        <button class="chat-send" id="chatSend" aria-label="Send message">↑</button>
+      </div>
+
+      <div class="api-notice" id="apiNotice" role="alert">
+        ⚠️ <strong>API key not configured.</strong>
+        Rename <code>.env.example</code> → <code>.env</code>, add your
+        <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic API key</a>, then restart the server.
+      </div>
+    </section>
+
+    <!-- ════ OFFSETS ════ -->
+    <section class="page" id="page-offsets" aria-label="Carbon offset simulator" tabindex="-1">
+      <h1 class="pg-title">Carbon Offset Simulator</h1>
+      <p class="pg-sub">Neutralise your remaining footprint through verified climate projects</p>
+
+      <!-- Offset config -->
+      <div class="card" role="region" aria-label="Offset configuration">
+        <div class="card-hd"><h2>Configure Offset Target</h2></div>
+        <div class="offset-config">
+          <div class="oc-left">
+            <div class="sl-g">
+              <div class="sl-top">
+                <label for="offsetPct" class="sl-label">Offset Percentage</label>
+                <span class="sl-v" id="offsetPctVal" aria-live="polite">50%</span>
+              </div>
+              <input type="range" class="sl" id="offsetPct" min="0" max="100" step="5" value="50" aria-label="Offset percentage"/>
+            </div>
+          </div>
+          <div class="oc-right" role="region" aria-live="polite" aria-label="Offset calculation results">
+            <div class="oc-stat"><div class="ocs-lbl">Current Footprint</div><div class="ocs-val" id="ocCurrent">3.7 t/yr</div></div>
+            <div class="oc-stat"><div class="ocs-lbl">Tons to Offset</div><div class="ocs-val amber" id="ocOffset">1.85 t</div></div>
+            <div class="oc-stat"><div class="ocs-lbl">Remaining</div><div class="ocs-val green" id="ocRemain">1.85 t</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offset projects -->
+      <div class="projects-grid" id="projectsGrid" role="list" aria-label="Offset projects"></div>
+
+      <!-- Impact summary -->
+      <div class="card impact-summary" role="region" aria-label="Climate impact summary" aria-live="polite">
+        <div class="card-hd"><h2>🌍 Climate Impact Summary</h2></div>
+        <div class="impact-grid">
+          <div class="impact-item"><div class="ii-num green" id="impTons">1.85</div><div class="ii-lbl">Tons Carbon Offset</div></div>
+          <div class="impact-item"><div class="ii-num" id="impTrees">92</div><div class="ii-lbl">Tree-seedlings for 10yr</div></div>
+          <div class="impact-item"><div class="ii-num" id="impMiles">4,050</div><div class="ii-lbl">Car miles offset</div></div>
+          <div class="impact-item"><div class="ii-num" id="impBags">79</div><div class="ii-lbl">Trash bags diverted</div></div>
+        </div>
+        <p class="impact-note">Offsetting neutralizes immediate impact. <strong>Reducing emissions directly is always the first priority.</strong></p>
+      </div>
+    </section>
+
+    <!-- ════ COMPARE ════ -->
+    <section class="page" id="page-compare" aria-label="Scenario comparison" tabindex="-1">
+      <h1 class="pg-title">Compare Scenarios</h1>
+      <p class="pg-sub">See exactly how each lifestyle change moves your number</p>
+
+      <div class="compare-grid" role="list" aria-label="Lifestyle scenarios">
+        <div class="card cc" role="listitem"><div class="cc-lbl">📍 Current You</div><div class="cc-big" id="sc0">312 kg</div><div class="cc-sub">Based on your logged activity</div><div class="cc-bar-w" role="progressbar" aria-label="Current emissions"><div class="cc-bar" id="scb0" style="background:#FFB547"></div></div></div>
+        <div class="card cc" role="listitem"><div class="cc-lbl">🚌 Go Car-Free</div><div class="cc-big" id="sc1">194 kg</div><div class="cc-sub">Replace all car trips with transit</div><div class="cc-bar-w" role="progressbar" aria-label="Car-free emissions"><div class="cc-bar" id="scb1" style="background:#5B9CF6"></div></div></div>
+        <div class="card cc" role="listitem"><div class="cc-lbl">🌱 Go Plant-Based</div><div class="cc-big" id="sc2">258 kg</div><div class="cc-sub">Fully plant-based diet</div><div class="cc-bar-w" role="progressbar" aria-label="Plant-based emissions"><div class="cc-bar" id="scb2" style="background:#00E87A"></div></div></div>
+        <div class="card cc" role="listitem"><div class="cc-lbl">☀️ 100% Renewables</div><div class="cc-big" id="sc3">261 kg</div><div class="cc-sub">Switch home to solar/wind</div><div class="cc-bar-w" role="progressbar" aria-label="Renewables emissions"><div class="cc-bar" id="scb3" style="background:#A78BFA"></div></div></div>
+        <div class="card cc glow-card" role="listitem"><div class="cc-lbl">🏆 All Changes</div><div class="cc-big green" id="sc4">140 kg</div><div class="cc-sub">Car-free + plant-based + renewables</div><div class="cc-bar-w" role="progressbar" aria-label="All changes emissions"><div class="cc-bar" id="scb4" style="background:#00E87A"></div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>Scenario Comparison Chart</h2></div>
+        <div class="chart-panel">
+          <canvas id="compareChart" role="img" aria-label="Bar chart comparing emissions across scenarios"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ CERTIFICATE ════ -->
+    <section class="page" id="page-certificate" aria-label="Certificate of climate action" tabindex="-1">
+      <h1 class="pg-title">Certificate of Climate Action</h1>
+      <p class="pg-sub">Recognising your commitment to a sustainable future</p>
+
+      <div class="cert-form card" role="form" aria-label="Certificate details">
+        <div class="cf-row">
+          <div class="cf-group">
+            <label for="certName" class="cf-label">Your Name</label>
+            <input type="text" id="certName" class="cf-input" placeholder="e.g. Rahul Sharma" aria-required="true" aria-label="Your full name for the certificate"/>
+          </div>
+          <div class="cf-group">
+            <label for="certOrg" class="cf-label">Organisation (optional)</label>
+            <input type="text" id="certOrg" class="cf-input" placeholder="e.g. IIT Delhi" aria-label="Organisation name"/>
+          </div>
+        </div>
+        <button class="gen-cert-btn" id="genCertBtn" aria-label="Generate certificate">Generate Certificate</button>
+      </div>
+
+      <!-- Certificate preview -->
+      <div class="cert-preview" id="certPreview" style="display:none" role="region" aria-label="Certificate preview" aria-live="polite">
+        <div class="cert-doc" id="certDoc">
+          <div class="cert-header">
+            <div class="cert-logo" aria-hidden="true">🌿</div>
+            <div class="cert-brand">CarbonTrace</div>
+            <div class="cert-tagline">Certificate of Climate Action</div>
+          </div>
+          <div class="cert-body">
+            <p class="cert-pre">This certifies that</p>
+            <h2 class="cert-name" id="certDisplayName">—</h2>
+            <p class="cert-from" id="certOrgDisplay"></p>
+            <p class="cert-text">has committed to personal climate action and is actively tracking, reducing, and offsetting their carbon footprint through the CarbonTrace platform.</p>
+            <div class="cert-stats">
+              <div class="cs-item"><div class="cs-num" id="certTotal">312 kg</div><div class="cs-lbl">Monthly CO₂e</div></div>
+              <div class="cs-item"><div class="cs-num green" id="certGrade">B+</div><div class="cs-lbl">Climate Grade</div></div>
+              <div class="cs-item"><div class="cs-num" id="certActions">3/10</div><div class="cs-lbl">Commitments</div></div>
+              <div class="cs-item"><div class="cs-num green" id="certSaved">64 kg</div><div class="cs-lbl">CO₂e Saved</div></div>
+            </div>
+          </div>
+          <div class="cert-footer">
+            <div class="cert-date" id="certDate">—</div>
+            <div class="cert-seal" aria-hidden="true">✦ Verified</div>
+          </div>
+        </div>
+        <div class="cert-actions">
+          <button class="cert-btn" id="downloadCertBtn" aria-label="Download certificate as PDF">⬇ Download PDF</button>
+          <button class="cert-btn cert-btn-outline" id="shareCertBtn" aria-label="Share certificate">↗ Share</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
